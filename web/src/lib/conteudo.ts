@@ -1,4 +1,4 @@
-export type Doce = { id: string; nome: string; foto: string; alt: string };
+export type Doce = { id: string; nome: string; foto: string; alt: string; /** o que a foto mostra, numa linha */ linha: string };
 
 export const SLOGAN = "Doces que aquecem o coração";
 
@@ -6,36 +6,42 @@ export const DOCES: Doce[] = [
   {
     id: "brigadeiro",
     nome: "Brigadeiro",
+    linha: "Enrolado à mão, coberto de granulado, na forminha.",
     foto: "foto-13",
     alt: "Caixa cheia de brigadeiros com granulado de chocolate em forminhas",
   },
   {
     id: "beijinho",
     nome: "Beijinho",
+    linha: "Docinho de coco, coberto de coco ralado.",
     foto: "foto-09",
     alt: "Beijinhos de coco ralado ao lado de brigadeiros em forminhas",
   },
   {
     id: "amendoim",
     nome: "Brigadeiro de amendoim",
+    linha: "Coberto de amendoim picado, na forminha branca.",
     foto: "foto-14",
     alt: "Docinhos cobertos de amendoim picado em forminhas brancas",
   },
   {
     id: "morango-do-amor",
     nome: "Morango do amor",
+    linha: "Morango coberto de calda vermelha e brilhante.",
     foto: "foto-16",
     alt: "Morangos do amor cobertos de calda vermelha e brilhante, embalados em celofane",
   },
   {
     id: "pote",
     nome: "Bolos no pote",
+    linha: "Bolo de tapioca na caixinha, com a etiqueta da Manu.",
     foto: "foto-20",
     alt: "Bolo de tapioca na caixinha transparente com a etiqueta da Manu, sobre palha e girassol",
   },
   {
     id: "caixas",
     nome: "Caixas de doces",
+    linha: "Vários doces numa caixa só, para presentear ou levar para a festa.",
     foto: "foto-18",
     alt: "Caixa com vários potes de doces da Manu, palha e girassóis",
   },
@@ -96,6 +102,7 @@ export const TEXTOS = {
     chamada: "Doces gourmet feitos à mão em Brasília, para a sua festa ou para adoçar o dia.",
     fato: "Atendemos Brasília e região · entrega ou retirada",
     botao: "Encomendar pelo WhatsApp",
+    rolar: "Role para chegar na barraca",
   },
   quemFaz: {
     titulo: "A Manu por trás de cada *doce*",
@@ -108,8 +115,10 @@ export const TEXTOS = {
     botao: "Encomendar para minha festa",
   },
   doces: {
-    titulo: "Nossos *doces*",
+    titulo: "Na mesa da *Manu*",
     texto: "Feitos à mão, um por um. Quer saber sabores e quantidades? É só chamar no WhatsApp.",
+    dica: "Arraste o doce para girar. Toque para ele pular.",
+    botao: "Quero este",
   },
   comoEncomendar: {
     titulo: "Como *encomendar*",

@@ -8,8 +8,8 @@ import { springs, motionTokens } from "@/lib/movimento";
 const ESCONDIDO = { opacity: 0, scale: motionTokens.scale.press, y: motionTokens.distance.md };
 
 /**
- * Fica no canto durante a rolagem, mas só quando a abertura e o final estão fora da tela:
- * os dois já têm o botão grande, e o flutuante não pode cobrir o do final.
+ * Fica no canto durante a rolagem, mas só fora da abertura, da mesa de doces e do final:
+ * as três já têm o botão do WhatsApp, e o flutuante não pode cobrir o do doce.
  * Escondido, fica inerte e invisível, para o Tab nunca parar num botão que não se vê.
  */
 export function BotaoFlutuante() {
@@ -18,11 +18,12 @@ export function BotaoFlutuante() {
   useEffect(() => {
     const naTela = new Map<string, boolean>([
       ["abertura", true],
+      ["doces", false],
       ["final", false],
     ]);
     const observador = new IntersectionObserver((entradas) => {
       for (const entrada of entradas) naTela.set(entrada.target.id, entrada.isIntersecting);
-      setVisivel(!naTela.get("abertura") && !naTela.get("final"));
+      setVisivel(!naTela.get("abertura") && !naTela.get("doces") && !naTela.get("final"));
     });
     for (const id of naTela.keys()) {
       const el = document.getElementById(id);

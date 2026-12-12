@@ -1,0 +1,35 @@
+[
+	{
+		"name": "Leafy Grass",
+		"file": "leafy_grass/leafy_grass_diff_2k.jpg",
+		"source": "Poly Haven",
+		"url": "https://polyhaven.com/a/leafy_grass",
+		"author": "Charlotte Baglioni",
+		"license": "CC0 1.0",
+		"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+		"attributionRequired": false,
+		"downloaded": "2026-12-11"
+	},
+	{
+		"name": "Plywood",
+		"file": "plywood/plywood_diff_2k.jpg",
+		"source": "Poly Haven",
+		"url": "https://polyhaven.com/a/plywood",
+		"author": "Rob Tuytel",
+		"license": "CC0 1.0",
+		"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+		"attributionRequired": false,
+		"downloaded": "2026-12-11"
+	},
+	{
+		"name": "Fabric Pattern 07",
+		"file": "fabric_pattern_07/fabric_pattern_07_nor_dx_2k.jpg",
+		"source": "Poly Haven",
+		"url": "https://polyhaven.com/a/fabric_pattern_07",
+		"author": "Rob Tuytel",
+		"license": "CC0 1.0",
+		"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+		"attributionRequired": false,
+		"downloaded": "2026-12-11"
+	}
+]

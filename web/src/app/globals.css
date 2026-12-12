@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
-/* Cores da logo (start.mjs brand da design-taste-frontend), conferidas com a color-expert. */
+/* Mundo: a barraca da Manu ao pôr do sol. Cores tiradas das fotos: lona azul, chita vermelha,
+   girassol, faixa laranja, céu de Brasília anoitecendo. */
 @theme {
-  --color-creme: #f6f6f6;
-  --color-superficie: #edeceb;
-  --color-chocolate: #563d2c;
-  --color-chocolate-claro: #604938;
-  --color-caramelo: #836147;
-  --color-caramelo-claro: #c9c0ba;
-  --color-mel: #f9c527;
-  --color-whats: #25d366;
-  --color-whats-tinta: #0b2e17;
-  --color-whats-borda: #138a43;
+  --color-noite: #0e1442;
+  --color-anil: #1c2b75;
+  --color-lona: #2343b8;
+  --color-chita: #cf1d24;
+  --color-girassol: #ffc21a;
+  --color-brasa: #f06a24;
+  --color-creme: #fff3e0;
+  --color-chocolate: #3a1f14;
+  --color-palha: #e6c36a;
 
-  --font-display: var(--font-fraunces), Georgia, serif;
+  --font-display: var(--font-bricolage), "Arial Narrow", sans-serif;
   --font-sans: var(--font-figtree), system-ui, sans-serif;
   --font-mao: var(--font-caveat), "Comic Sans MS", cursive;
 
@@ -23,681 +23,247 @@
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
+    scrollbar-color: var(--color-girassol) var(--color-noite);
+    scroll-behavior: smooth;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    html {
+      scroll-behavior: auto;
+    }
   }
   body {
-    @apply bg-creme font-sans text-chocolate antialiased;
+    @apply font-sans text-creme antialiased;
     font-size: 1.0625rem;
     line-height: 1.6;
+    /* o mesmo céu do 3D: aparece antes da cena carregar (e fica, se não houver WebGL) */
+    background: linear-gradient(to bottom, #1c2b75 0%, #5d5fb8 42%, #ff9961 60%, #44562c 61%, #2b3520 100%) fixed;
   }
   h1,
   h2,
   h3 {
     @apply font-display text-balance;
-    font-weight: 400;
-    letter-spacing: -0.02em;
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    font-variation-settings: "opsz" 96;
   }
   ::selection {
-    @apply bg-mel text-chocolate;
+    @apply bg-girassol text-chocolate;
   }
   p {
     text-wrap: pretty;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-4 outline-chocolate;
+    @apply rounded-sm outline-3 outline-offset-4 outline-girassol;
   }
-  /* Sobre fundo escuro (final, e a abertura no celular, sobre a foto) o foco chocolate sumiria */
-  #final :focus-visible {
-    @apply outline-mel;
-  }
-  @media (width < 64rem) {
-    #abertura :focus-visible {
-      @apply outline-mel;
-    }
+  a {
+    text-underline-offset: 0.2em;
   }
   /* Contorno sutil nas fotos (make-interfaces-feel-better: image outlines) */
   picture img {
-    outline: 1px solid oklch(0 0 0 / 0.1);
+    outline: 1px solid oklch(0 0 0 / 0.12);
     outline-offset: -1px;
   }
-}
-
-/* Entrada da abertura em CSS: roda no primeiro desenho, sem esperar o JavaScript (LCP no celular). */
-@keyframes entrada-logo {
-  from {
-    opacity: 0;
-    transform: rotate(-120deg) scale(0.6);
+  ::-webkit-scrollbar {
+    width: 10px;
   }
-  70% {
-    transform: rotate(6deg) scale(1.03);
+  ::-webkit-scrollbar-track {
+    background: var(--color-noite);
   }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes entrada-sobe {
-  from {
-    opacity: 0;
-    transform: translateY(24px);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-@keyframes entrada-abelha {
-  0% {
-    opacity: 0;
-    transform: translate(-220px, 90px) rotate(-25deg);
-  }
-  35% {
-    opacity: 1;
-    transform: translate(-120px, -10px) rotate(10deg);
-  }
-  70% {
-    transform: translate(-40px, 30px) rotate(-8deg);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(0, 0) rotate(12deg);
-  }
-}
-@keyframes entrada-desliza {
-  from {
-    transform: translateY(16px);
-  }
-}
-@keyframes aparecer {
-  from {
-    opacity: 0;
-  }
-}
-.entrada-logo {
-  animation: entrada-logo 0.9s var(--ease-doce) both;
-}
-/* O slogan é o maior texto da primeira tela (LCP): só desliza, sem esconder */
-.entrada-titulo {
-  animation: entrada-desliza 0.8s var(--ease-doce) both;
-}
-.entrada-abelha {
-  animation: entrada-abelha 1.6s ease-in-out 0.45s both;
-}
-/* O parágrafo da abertura é o maior texto da primeira tela no celular (LCP): só desliza,
-   sem esconder, para contar como desenhado desde o primeiro quadro. */
-.entrada-texto {
-  animation: entrada-desliza 0.7s var(--ease-doce) both;
-}
-@media (prefers-reduced-motion: reduce) {
-  .entrada-logo,
-  .entrada-titulo,
-  .entrada-abelha {
-    animation: aparecer 0.2s ease-out both;
-  }
-  .entrada-texto {
-    animation: none;
-  }
-  .entrada-abelha {
-    transform: rotate(12deg);
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-girassol);
+    border-radius: 99px;
+    border: 2px solid var(--color-noite);
   }
 }
 
-/* Foto da Manu "viva": aproximação e deslocamento bem lentos, sem parar */
-.foto-viva {
-  animation: foto-viva 16s ease-in-out infinite alternate;
-}
-@keyframes foto-viva {
-  from {
-    transform: scale(1) translate(0, 0);
-  }
-  to {
-    transform: scale(1.1) translate(-2%, -3%);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .foto-viva {
-    animation: none;
-  }
-}
+/* ——— a cena 3D atrás da página ——————————————————————————————————————————— */
 
-/* Carrossel das festas: foco pelo teclado bem visível e legenda sobre fundo sólido */
-#festas .flex-carousel:focus-visible {
-  box-shadow: inset 0 0 0 3px var(--color-chocolate);
-}
-#festas .flex-carousel__title,
-#festas .flex-carousel__count {
-  background: var(--color-creme);
-  padding: 0.25rem 0.8rem;
-  border-radius: 999px;
-}
-#festas .flex-carousel__count:not([data-hidden]) {
-  opacity: 1;
-  color: var(--color-caramelo);
-}
-
-/* Pilha de cartões de "Nossos doces" (ScrollStack): o CSS do componente fica fora de @layer,
-   então os ajustes vêm aqui com seletor mais específico */
-.pilha-doces .scroll-stack__inner {
-  padding-inline: 0;
-}
-.pilha-doces .scroll-stack-card {
-  height: min(68svh, 34rem);
-  padding: 0;
-  overflow: hidden;
-  border-radius: 2rem;
-  background: var(--color-chocolate);
-  color: var(--color-creme);
-}
-
-/* Abelhas voando no fundo do site (AbelhasVoando.tsx) */
-.abelhas {
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  pointer-events: none;
-}
-.abelha-voo {
-  position: absolute;
-  top: 0;
-  left: 0;
-  /* sem display aqui: CSS fora de @layer venceria o max-sm:hidden do Tailwind */
-  transform: translate(-200px, -200px); /* fora da tela até o caminho começar */
-  will-change: transform;
-}
-.abelha-voo img {
-  display: block;
-  width: 100%;
-  height: auto;
-  opacity: 0.45; /* fundo: presentes, mas sem disputar com o texto */
-  animation: bater-asas 0.16s ease-in-out infinite alternate;
-}
-@keyframes bater-asas {
-  to {
-    transform: scaleX(0.9);
-  }
-}
-/* reflexo de papel laminado nos cartões de Nossos doces (posição e força vêm do BrilhoDoCartao) */
-.brilho-cartao {
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
+.cena canvas {
   opacity: 0;
-  mix-blend-mode: soft-light;
-  background:
-    radial-gradient(circle at var(--brilho-x, 50%) var(--brilho-y, 50%), rgb(255 255 255 / 0.75), transparent 45%),
-    linear-gradient(
-      115deg,
-      transparent 25%,
-      rgb(255 236 170 / 0.7) 42%,
-      rgb(200 235 255 / 0.6) 50%,
-      rgb(255 205 235 / 0.6) 58%,
-      transparent 75%
-    );
-  background-size:
-    100% 100%,
-    260% 260%;
-  background-position:
-    0 0,
-    var(--folha, 50%) var(--folha, 50%);
+  transition: opacity 1.4s var(--ease-doce);
 }
-
-/* Noite de São João em Festas: --noite (0..1) vem da rolagem (NoiteDeSaoJoao) */
-.lampada {
-  fill: #ffe08a;
-  opacity: clamp(0, calc((var(--noite, 0) - var(--i, 0) * 0.8) * 6), 1);
-  filter: drop-shadow(0 0 5px #ffc94a) drop-shadow(0 0 12px rgb(255 190 70 / 0.8));
+.cena[data-pronto] canvas {
+  opacity: 1;
 }
-.noite-ceu {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  opacity: var(--noite, 0);
-  background: linear-gradient(
-    to bottom,
-    transparent 0,
-    transparent var(--noite-inicio, 60%),
-    #2a1d33 calc(var(--noite-inicio, 60%) + 240px),
-    #1b1424 100%
-  );
-}
-.noite-estrela {
-  position: absolute;
-  width: 3px;
-  height: 3px;
-  border-radius: 50%;
-  background: #fff6d8;
-  box-shadow: 0 0 6px #fff1c0;
-  animation: estrela 2.6s ease-in-out infinite alternate;
-}
-@keyframes estrela {
-  from {
-    opacity: 0.25;
-  }
-  to {
-    opacity: 1;
-  }
-}
-.noite-fogueira {
-  position: absolute;
-  inset-inline: 0;
-  bottom: 0;
-  height: 55%;
-  pointer-events: none;
-  opacity: var(--noite, 0);
-  background: radial-gradient(ellipse 45% 60% at 50% 100%, rgb(255 140 40 / 0.55), rgb(255 90 20 / 0.18) 55%, transparent 75%);
-  animation: fogueira 1.8s ease-in-out infinite alternate;
-}
-@keyframes fogueira {
-  from {
-    filter: brightness(0.9);
-    transform: scaleY(0.97);
-  }
-  to {
-    filter: brightness(1.15);
-    transform: scaleY(1.03);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .noite-estrela,
-  .noite-fogueira {
-    animation: none;
-  }
-}
-
-/* polaroid ampliada (Quem faz): abre crescendo de leve, com o fundo escurecido */
-.polaroid-ampliada::backdrop {
-  background: rgb(36 24 17 / 0.72);
-  backdrop-filter: blur(3px);
-}
-.polaroid-ampliada[open] {
-  animation: polaroid-abre 0.28s var(--ease-doce) both;
-}
-@keyframes polaroid-abre {
-  from {
-    opacity: 0;
-    transform: scale(0.92) rotate(-2deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .polaroid-ampliada[open] {
-    animation: none;
-  }
-}
-
-/* Presente da primeira visita: tampa branca com girassóis, fita de cetim amarela cruzada e a logo no
-   meio. Tempos: o selo respira e sobe sumindo (0,5–1,5 s); as abas abrem devagar (1,3–3,2 s), com luz
-   pela fresta; tudo some em 3,3 s. */
-.presente {
-  --abre: 1.3s;
-  --abrindo: 1.9s;
-  position: fixed;
-  inset: 0;
-  z-index: 100;
-  pointer-events: none;
-  perspective: 1600px;
-  animation: presente-some 0s linear 3.3s forwards;
-}
-.ja-abriu .presente {
-  display: none;
-}
-.presente-aba {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 50.5%;
-  overflow: hidden;
-  backface-visibility: hidden;
-  /* cetim amarelo: faixa horizontal no meio da altura; a vertical fica na emenda (metade em cada aba) */
-  --cetim: linear-gradient(180deg, #c98f12, #efc23a 22%, #fbe07a 42%, #fff6c4 50%, #f6d55c 60%, #e3ae2a 82%, #b98110);
-  background:
-    var(--cetim) 0 calc(50% - 1.75rem) / 100% 3.5rem no-repeat,
-    radial-gradient(ellipse at 50% 45%, #ffffff, #f7f5f0 65%, #ebe6dc);
-  box-shadow: inset 0 0 80px rgb(86 61 44 / 0.12);
-  animation-duration: var(--abrindo);
-  animation-delay: var(--abre);
-  animation-timing-function: cubic-bezier(0.65, 0, 0.3, 1);
-  animation-fill-mode: forwards;
-}
-.presente-aba-esquerda {
-  left: 0;
-  transform-origin: left center;
-  animation-name: presente-abre-esquerda;
-}
-.presente-aba-direita {
-  right: 0;
-  transform-origin: right center;
-  animation-name: presente-abre-direita;
-}
-/* a metade da fita vertical, colada na emenda */
-.presente-aba::after {
+/* véu no alto para o menu e os títulos lerem bem sobre o céu */
+.cena::after {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1.75rem;
-  background: linear-gradient(90deg, #c98f12, #efc23a 25%, #fbe07a 50%, #fff6c4 62%, #f6d55c 80%, #d9a21c);
-}
-.presente-aba-esquerda::after {
-  right: 0;
-}
-.presente-aba-direita::after {
-  left: 0;
-  transform: scaleX(-1);
-}
-/* a aba escurece de leve conforme gira (sai da luz) */
-.presente-sombra {
-  position: absolute;
   inset: 0;
-  opacity: 0;
-  animation: presente-sombra var(--abrindo) cubic-bezier(0.65, 0, 0.3, 1) var(--abre) forwards;
-}
-.presente-aba-esquerda .presente-sombra {
-  background: linear-gradient(90deg, rgb(86 61 44 / 0.05), rgb(86 61 44 / 0.4));
-}
-.presente-aba-direita .presente-sombra {
-  background: linear-gradient(270deg, rgb(86 61 44 / 0.05), rgb(86 61 44 / 0.4));
-}
-.presente-girassol {
-  position: absolute;
-  height: auto;
-  translate: -50% -50%;
-  filter: drop-shadow(0 8px 10px rgb(86 61 44 / 0.22));
-  /* giram um tiquinho e crescem quando a tampa abre: dá vida */
-  animation: presente-girassol var(--abrindo) cubic-bezier(0.45, 0, 0.3, 1) var(--abre) forwards;
-}
-/* abelhinhas: pairam batendo as asas e saem voando (cada uma para o seu lado) quando a tampa abre */
-.presente-abelha {
-  position: absolute;
-  translate: -50% -50%;
-  animation: presente-abelha-voa 1.2s cubic-bezier(0.5, 0, 0.75, 0.4) forwards;
-}
-.presente-abelha-paira {
-  animation: presente-abelha-paira 0.9s ease-in-out infinite alternate;
-}
-.presente-abelha img {
-  display: block;
-  width: 100%;
-  height: auto;
-  filter: drop-shadow(0 6px 6px rgb(86 61 44 / 0.25));
-  animation: bater-asas 0.12s ease-in-out infinite alternate;
-}
-@keyframes presente-abelha-paira {
-  from {
-    transform: translate(0, -3px);
-  }
-  to {
-    transform: translate(2px, 4px);
-  }
-}
-@keyframes presente-abelha-voa {
-  to {
-    translate: calc(-50% + var(--vai-x)) calc(-50% + var(--vai-y));
-    opacity: 0.4;
-  }
-}
-/* luz quente que nasce na fresta e abre junto com as abas */
-.presente-luz {
-  position: absolute;
-  inset: 0;
-  opacity: 0;
-  background: radial-gradient(ellipse 18% 70% at 50% 50%, rgb(255 236 180 / 0.95), rgb(255 220 140 / 0.35) 55%, transparent 80%);
-  animation: presente-luz var(--abrindo) ease-out var(--abre) forwards;
-}
-.presente-selo {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 10rem;
-  height: 10rem;
-  margin: -5rem 0 0 -5rem;
-  border-radius: 50%;
-  background: #fff;
-  box-shadow:
-    0 0 0 7px #f2c94c,
-    0 0 0 9px #c98f12,
-    0 18px 40px rgb(86 61 44 / 0.3);
-  animation: presente-selo 1s cubic-bezier(0.45, 0, 0.3, 1) 0.5s forwards;
-}
-.presente-selo img {
-  width: 72%;
-  height: auto;
-}
-@keyframes presente-selo {
-  30% {
-    transform: scale(1.06);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.04);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-1.5rem) scale(0.9);
-  }
-}
-@keyframes presente-abre-esquerda {
-  80% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: rotateY(-108deg);
-  }
-}
-@keyframes presente-abre-direita {
-  80% {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-    transform: rotateY(108deg);
-  }
-}
-@keyframes presente-sombra {
-  to {
-    opacity: 1;
-  }
-}
-@keyframes presente-girassol {
-  to {
-    transform: rotate(12deg) scale(1.06);
-  }
-}
-@keyframes presente-luz {
-  15% {
-    opacity: 1;
-  }
-  60% {
-    opacity: 0.6;
-    transform: scaleX(3.2);
-  }
-  to {
-    opacity: 0;
-    transform: scaleX(5);
-  }
-}
-@keyframes presente-some {
-  to {
-    visibility: hidden;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .presente {
-    display: none;
-  }
-}
-
-/* bandeirinhas do varal de Festas: cada uma balança presa pela ponta de cima */
-.bandeirinha {
-  transform-box: fill-box;
-  transform-origin: 50% 0;
-  animation: bandeirinha 2.8s ease-in-out infinite alternate;
-}
-@keyframes bandeirinha {
-  from {
-    transform: rotate(-5deg);
-  }
-  to {
-    transform: rotate(5deg);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .bandeirinha {
-    animation: none;
-  }
-}
-
-/* abelhas de dentro da seção Festas (o fundo dela cobre as do fundo da página) */
-.abelhas-festa {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
   pointer-events: none;
-}
-@media (prefers-reduced-motion: reduce) {
-  .abelhas-festa {
-    display: none;
-  }
-}
-
-/* desvio do mouse: camada de dentro, mexida pelo JS; o caminho continua na de fora */
-.abelha-reacao {
-  will-change: transform;
-}
-/* a abelha que vem pousar num doce passa para a frente do conteúdo */
-.abelhas-frente {
-  z-index: 40;
-}
-.abelha-pousadora {
-  position: absolute;
-  top: 0;
-  left: 0;
-  will-change: transform, opacity;
-}
-.abelha-pousadora img {
-  display: block;
-  width: 100%;
-  height: auto;
-  animation: bater-asas 0.16s ease-in-out infinite alternate;
-}
-/* pousada: asas quietas, com uma batidinha de vez em quando */
-.abelha-pousadora[data-estado="pousada"] img {
-  animation: asas-pousada 2.6s ease-in-out infinite;
-}
-@keyframes asas-pousada {
-  0%,
-  78%,
-  100% {
-    transform: none;
-  }
-  82%,
-  90% {
-    transform: scaleX(0.88);
-  }
-  86%,
-  94% {
-    transform: none;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .abelhas {
-    display: none;
-  }
+  background:
+    linear-gradient(to bottom, rgb(14 20 66 / 0.55), rgb(14 20 66 / 0) 22%),
+    linear-gradient(to top, rgb(14 20 66 / 0.35), rgb(14 20 66 / 0) 18%);
 }
 
 @layer components {
-  /* Títulos com presença: grandes, entrelinha curta, uma palavra em itálico */
-  .titulo-secao {
-    @apply text-[2.75rem] leading-[0.98] sm:text-6xl lg:text-7xl;
-    letter-spacing: -0.03em;
-  }
-  .titulo-secao em,
-  h1 em {
-    @apply text-caramelo;
-    font-style: italic;
-  }
-  .no-escuro .titulo-secao em {
-    @apply text-mel;
-  }
-  /* No celular o slogan fica sobre o vídeo escuro: o itálico vai para o mel */
-  @media (width < 64rem) {
-    #abertura h1 em {
-      @apply text-mel;
-    }
-  }
   .wrap {
-    @apply mx-auto w-full max-w-[75rem] px-5 sm:px-8;
+    @apply mx-auto w-full max-w-[78rem] px-5 sm:px-8;
   }
+
+  /* Texto direto sobre o céu: sombra macia e deslocada, como letra pintada com luz atrás */
+  .sobre-ceu {
+    text-shadow:
+      0 1px 2px rgb(14 20 66 / 0.5),
+      0 6px 28px rgb(14 20 66 / 0.55);
+  }
+
+  /* véu: sombra escura e macia atrás de um bloco de texto, para ele ler sobre qualquer parte da cena */
+  .veu {
+    position: relative;
+    isolation: isolate;
+  }
+  .veu::before {
+    content: "";
+    position: absolute;
+    inset: -3rem -3.5rem;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(closest-side, rgb(14 20 66 / 0.62), rgb(14 20 66 / 0.38) 55%, rgb(14 20 66 / 0));
+    filter: blur(10px);
+  }
+
+  .titulo-secao {
+    @apply text-[2.6rem] leading-[0.95] sm:text-6xl lg:text-[4.75rem];
+  }
+  .destaque {
+    @apply text-girassol;
+  }
+
+  /* Botão principal: placa de girassol com o ícone do WhatsApp */
   .botao-whats {
-    @apply inline-flex items-center rounded-full border border-whats-borda bg-whats font-medium text-whats-tinta;
+    @apply inline-flex items-center rounded-full bg-girassol font-semibold text-chocolate;
+    /* volume de esmalte: mais claro em cima, mais quente embaixo */
+    background-image: linear-gradient(to bottom, #ffd65a, #ffc21a 55%, #f4b10c);
+    box-shadow: 0 14px 30px -12px rgb(14 20 66 / 0.7);
     transition:
-      transform 180ms var(--ease-doce),
-      box-shadow 180ms var(--ease-doce),
-      background-color 180ms;
+      transform 200ms var(--ease-doce),
+      box-shadow 200ms var(--ease-doce),
+      background-color 200ms;
   }
   .botao-whats:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -10px rgb(19 138 67 / 0.55);
-  }
-  /* Botão secundário: mesmo formato do principal, só contorno (sobre o fundo chocolate) */
-  .botao-contorno {
-    @apply inline-flex items-center rounded-full border border-creme/35 font-medium text-creme;
-    transition:
-      transform 180ms var(--ease-doce),
-      box-shadow 180ms var(--ease-doce),
-      background-color 180ms,
-      border-color 180ms;
-  }
-  /* Mesmo efeito do botão do WhatsApp: sobe 2px com sombra e afunda ao clicar */
-  .botao-contorno:hover {
-    @apply border-creme/70 bg-creme/10;
-    transform: translateY(-2px);
-    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.55);
-  }
-  .botao-contorno:active {
-    transform: translateY(0) scale(0.96);
-    box-shadow: none;
+    background-image: linear-gradient(to bottom, #ffdc6e, #ffca33 55%, #f7b817);
+    transform: translateY(-3px);
+    box-shadow: 0 22px 40px -14px rgb(14 20 66 / 0.8);
   }
   .botao-whats:active {
     transform: translateY(0) scale(0.96);
-    box-shadow: none;
+  }
+  .botao-contorno {
+    @apply inline-flex items-center rounded-full border-2 border-creme/55 font-semibold text-creme;
+    transition:
+      transform 200ms var(--ease-doce),
+      background-color 200ms,
+      border-color 200ms;
+  }
+  .botao-contorno:hover {
+    @apply border-creme bg-creme/12;
+    transform: translateY(-3px);
+  }
+  .botao-contorno:active {
+    transform: translateY(0) scale(0.96);
+  }
+
+  /* fichinha de navegação dos doces */
+  .ficha-doce {
+    @apply rounded-full border border-creme/30 bg-noite/30 px-3.5 py-1.5 text-sm font-medium whitespace-nowrap text-creme/90;
+    transition:
+      background-color 200ms,
+      color 200ms,
+      border-color 200ms,
+      transform 200ms var(--ease-doce);
+  }
+  .ficha-doce:hover {
+    @apply border-creme/70 text-creme;
+  }
+  .ficha-doce[aria-current="true"] {
+    @apply border-girassol bg-girassol text-chocolate;
+  }
+
+  /* polaroid presa no varal */
+  .polaroid {
+    @apply bg-[#fffaf0] p-2.5 pb-11 text-chocolate;
+    box-shadow:
+      0 2px 4px rgb(14 20 66 / 0.25),
+      0 24px 40px -18px rgb(14 20 66 / 0.75);
+    transform: rotate(var(--giro, 0deg));
+    transform-origin: 50% -14px;
+    transition: transform 500ms var(--ease-doce);
   }
 }
 
-/* Títulos com calda de chocolate (Titulo.tsx): letra em cor sólida; a calda é desenhada por cima.
-   Fora de @layer para valer sobre .titulo-secao em e as cores do slogan. */
-.titulo-doce {
-  color: #8b674c;
+/* polaroids balançam um pouco ao passar o mouse, presas pelo prendedor */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .polaroid:hover {
+    animation: balanca 1.6s var(--ease-doce);
+  }
 }
-.titulo-doce em {
-  color: #b5830f;
-  font-style: italic;
+@keyframes balanca {
+  0% {
+    transform: rotate(var(--giro, 0deg));
+  }
+  25% {
+    transform: rotate(calc(var(--giro, 0deg) + 5deg));
+  }
+  55% {
+    transform: rotate(calc(var(--giro, 0deg) - 3deg));
+  }
+  80% {
+    transform: rotate(calc(var(--giro, 0deg) + 1deg));
+  }
+  100% {
+    transform: rotate(var(--giro, 0deg));
+  }
 }
-.titulo-doce[data-fundo="escuro"] {
-  color: var(--color-creme);
+
+/* entrada da abertura em CSS: roda no primeiro desenho, sem esperar o JavaScript (LCP) */
+@keyframes sobe {
+  from {
+    opacity: 0;
+    transform: translateY(28px);
+    filter: blur(6px);
+  }
 }
-.titulo-doce[data-fundo="escuro"] em {
-  color: var(--color-mel);
+.entrada {
+  animation: sobe 0.9s var(--ease-doce) both;
+  animation-delay: var(--atraso, 0ms);
 }
-/* Enquanto o chocolate enche, a letra do HTML vira um fantasma; cheio, ela some de vez (continua texto
-   de verdade para o Google, para o leitor de tela e para selecionar). Sem WebGL, nada disso acontece. */
-.titulo-doce:has(> [data-calda][data-pronto]) {
-  color: rgb(139 103 76 / 0.2);
+/* o slogan é o maior texto da primeira tela: só desliza, sem esconder */
+@keyframes desliza {
+  from {
+    transform: translateY(18px);
+  }
 }
-.titulo-doce:has(> [data-calda][data-pronto]) em {
-  color: rgb(181 131 15 / 0.2);
+.entrada-titulo {
+  animation: desliza 0.9s var(--ease-doce) both;
 }
-.titulo-doce[data-fundo="escuro"]:has(> [data-calda][data-pronto]) {
-  color: rgb(246 246 246 / 0.2);
+@keyframes desce {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.5;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
 }
-.titulo-doce[data-fundo="escuro"]:has(> [data-calda][data-pronto]) em {
-  color: rgb(249 197 39 / 0.2);
+.seta-rolar {
+  animation: desce 1.8s ease-in-out infinite;
 }
-.titulo-doce:has(> [data-calda][data-escorrido]),
-.titulo-doce:has(> [data-calda][data-escorrido]) em {
-  color: transparent;
+@media (prefers-reduced-motion: reduce) {
+  .entrada,
+  .entrada-titulo,
+  .seta-rolar {
+    animation: none;
+  }
+}
+
+/* área de arrastar o doce: o dedo gira na horizontal e a página continua rolando na vertical */
+.area-giro {
+  touch-action: pan-y;
+  cursor: grab;
+}
+.area-giro:active {
+  cursor: grabbing;
 }

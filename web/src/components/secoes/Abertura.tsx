@@ -1,125 +1,88 @@
-"use client";
-
-import { motion, useReducedMotion, useScroll, useTransform } from "motion/react";
-import { useEffect, useRef, useState } from "react";
+import type { CSSProperties } from "react";
 import { siInstagram } from "simple-icons";
 import { BotaoWhatsApp } from "@/components/BotaoWhatsApp";
-import { CoracaoDoSlogan } from "@/components/CoracaoDoSlogan";
-import { Imagem } from "@/components/Imagem";
-import { Titulo } from "@/components/Titulo";
 import { INSTAGRAM_URL } from "@/lib/contato";
-import { ALT_FOTOS_FESTAS, SLOGAN, TEXTOS } from "@/lib/conteudo";
+import { SLOGAN, TEXTOS } from "@/lib/conteudo";
 import { caminho } from "@/lib/caminho";
 
 const PALAVRAS = SLOGAN.split(" ");
-
-/** true no computador (≥ 1024 px). Começa true para bater com o HTML exportado. */
-function useTelaGrande() {
-  const [grande, setGrande] = useState(true);
-  useEffect(() => {
-    const consulta = window.matchMedia("(min-width: 64rem)");
-    const atualizar = () => setGrande(consulta.matches);
-    atualizar();
-    consulta.addEventListener("change", atualizar);
-    return () => consulta.removeEventListener("change", atualizar);
-  }, []);
-  return grande;
-}
+const LINKS = [
+  { href: "#doces", texto: "Doces" },
+  { href: "#quem-faz", texto: "A Manu" },
+  { href: "#festas", texto: "Festas" },
+  { href: "#como-encomendar", texto: "Como encomendar" },
+];
 
 /**
- * A entrada da abertura é CSS puro (classes entrada-* do globals.css): começa no primeiro desenho
- * da página, sem esperar o JavaScript, para o texto principal aparecer cedo no celular (LCP).
- * A aproximação da imagem com a rolagem continua no Motion.
+ * Primeira tela: a barraca em 3D ocupa tudo (Cena, atrás) e o slogan fica sobre o céu.
+ * A entrada é CSS puro, para o texto aparecer no primeiro desenho, antes do 3D.
  */
 export function Abertura() {
-  const secao = useRef<HTMLElement>(null);
-  const reduzir = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: secao, offset: ["start start", "end start"] });
-  // A imagem se aproxima enquanto a abertura sai da tela. Valor ligado à rolagem: o MotionConfig
-  // não o alcança, então o movimento reduzido é checado aqui (só no navegador, sem divergência).
-  const escala = useTransform(scrollYProgress, [0, 1], [1, reduzir ? 1 : 1.18]);
-  const telaGrande = useTelaGrande();
-  const titulo = useRef<HTMLHeadingElement>(null);
-  const abelha = useRef<HTMLImageElement>(null);
-
   return (
-    <section
-      id="abertura"
-      ref={secao}
-      data-enter
-      className="relative isolate flex min-h-svh flex-col overflow-hidden"
-    >
-      {/* Foto da barraca: fundo inteiro no celular, metade direita no computador; se aproxima ao rolar */}
-      <div className="absolute inset-0 -z-10 overflow-hidden lg:inset-y-0 lg:right-0 lg:left-1/2">
-        <motion.div className="size-full" style={{ scale: escala }}>
-          <Imagem
-            nome="foto-06"
-            alt={ALT_FOTOS_FESTAS["foto-06"]}
-            sizes="(min-width: 1024px) 50vw, max(100vw, 75svh)"
-            prioridade
-            className="size-full object-cover"
-          />
-        </motion.div>
-        <div className="absolute inset-0 bg-gradient-to-t from-chocolate via-chocolate/60 to-chocolate/20 lg:hidden" />
-      </div>
-
-      <header className="wrap flex items-center justify-between py-5">
+    <section id="abertura" data-parada="abertura" data-segura="0.15" className="relative flex min-h-svh flex-col">
+      <header className="wrap flex items-center justify-between gap-6 py-4">
         {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
         <img
           src={caminho("/img/logo-manu-320.webp")}
-          alt="Logo da Manu Doces Gourmet"
+          alt="Manu Doces Gourmet"
           width={58}
           height={60}
-          className="entrada-logo h-14 w-auto drop-shadow-sm"
+          className="entrada h-14 w-auto drop-shadow-[0_6px_14px_rgb(14_20_66_/_0.5)]"
         />
+        <nav aria-label="Seções" className="hidden md:block">
+          <ul className="flex items-center gap-1">
+            {LINKS.map((l) => (
+              <li key={l.href}>
+                <a
+                  href={l.href}
+                  className="sobre-ceu rounded-full px-3.5 py-2 text-[0.95rem] font-medium text-creme/90 transition-colors hover:bg-creme/12 hover:text-creme"
+                >
+                  {l.texto}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
         <a
           href={INSTAGRAM_URL}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Instagram da Manu"
-          className="flex size-11 items-center justify-center rounded-full text-creme drop-shadow transition-transform hover:-translate-y-0.5"
+          className="flex size-11 items-center justify-center rounded-full text-creme transition-transform hover:-translate-y-0.5"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6" fill="currentColor">
+          <svg viewBox="0 0 24 24" aria-hidden="true" className="size-6 drop-shadow" fill="currentColor">
             <path d={siInstagram.path} />
           </svg>
         </a>
       </header>
 
-      <div className="wrap grid flex-1 items-end pb-14 lg:grid-cols-2 lg:items-center lg:pb-24">
-        <div className="text-creme lg:pr-10 lg:text-chocolate">
-          <h1 ref={titulo} className="relative w-fit text-[3.4rem] leading-[0.92] tracking-[-0.035em] sm:text-7xl lg:text-[5.5rem] xl:text-[6.5rem]">
-            {/* Letra em cor sólida com a calda de chocolate por cima; a calda só monta depois de a
-                página carregar (o texto aparece na hora, pelo CSS) */}
-            <Titulo
-              texto={`${PALAVRAS.slice(0, -1).join(" ")} *${PALAVRAS[PALAVRAS.length - 1]}*`}
-              fundo={telaGrande ? "claro" : "escuro"}
-              className="entrada-titulo"
-              tardio
-            />
-            {/* depois de pousar, a abelha contorna "coração" desenhando um coração */}
-            <CoracaoDoSlogan titulo={titulo} abelha={abelha} />
-            {/* A abelhinha voa um trecho curto e pousa no fim do slogan */}
-            {/* eslint-disable-next-line @next/next/no-img-element -- export estático */}
-            <img
-              ref={abelha}
-              src={caminho("/img/abelha-112.webp")}
-              alt=""
-              aria-hidden="true"
-              width={56}
-              height={39}
-              className="entrada-abelha absolute -top-12 right-1 w-11 sm:-top-9 sm:right-0 sm:w-14 lg:-right-6"
-            />
+      <div className="wrap flex flex-1 flex-col pt-[6svh] pb-8 lg:justify-center lg:pt-0 lg:pb-24">
+        <div className="veu max-w-[40rem] lg:max-w-[46%]">
+          <h1 className="sobre-ceu entrada-titulo text-[3.3rem] leading-[0.9] sm:text-7xl lg:text-[5.6rem] xl:text-[6rem]">
+            {PALAVRAS.slice(0, -1).join(" ")} <span className="destaque">{PALAVRAS[PALAVRAS.length - 1]}</span>
           </h1>
-
-          <div className="entrada-texto mt-8 max-w-md">
-            <p className="text-lg text-creme lg:text-chocolate">{TEXTOS.abertura.chamada}</p>
-            <BotaoWhatsApp variante="principal" className="mt-8">
-              {TEXTOS.abertura.botao}
-            </BotaoWhatsApp>
-            <p className="mt-5 text-sm font-medium text-creme lg:text-chocolate">{TEXTOS.abertura.fato}</p>
+          <p className="sobre-ceu entrada mt-6 max-w-md text-lg text-creme sm:text-xl" style={{ "--atraso": "120ms" } as CSSProperties}>
+            {TEXTOS.abertura.chamada}
+          </p>
+          <div className="entrada mt-8 flex flex-wrap items-center gap-x-5 gap-y-3" style={{ "--atraso": "220ms" } as CSSProperties}>
+            <BotaoWhatsApp variante="grande">{TEXTOS.abertura.botao}</BotaoWhatsApp>
           </div>
+          <p className="sobre-ceu entrada mt-5 text-sm font-medium text-creme/90" style={{ "--atraso": "300ms" } as CSSProperties}>
+            {TEXTOS.abertura.fato}
+          </p>
         </div>
       </div>
+
+      <a
+        href="#quem-faz"
+        className="sobre-ceu entrada mx-auto mb-6 flex flex-col items-center gap-1 text-sm font-medium text-creme/85 hover:text-creme"
+        style={{ "--atraso": "700ms" } as CSSProperties}
+      >
+        {TEXTOS.abertura.rolar}
+        <svg viewBox="0 0 24 24" aria-hidden="true" className="seta-rolar size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+          <path d="M6 9l6 6 6-6" />
+        </svg>
+      </a>
     </section>
   );
 }

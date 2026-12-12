@@ -15,3 +15,13 @@ web/.abelhas-debug.mjs
 # documentos de planejamento (ficam só na máquina)
 docs/superpowers/
 .claude/
+
+# modelos 3D: fontes pesadas (baixáveis de novo, créditos em assets-3d/polyhaven/CREDITS.md) e saídas brutas do Blender
+assets-3d/saida/
+assets-3d/polyhaven/*/
+assets-3d/polyhaven/*.jpg
+
+# material bruto do WhatsApp e extras não usados no site (ficam só na máquina)
+*.zip
+fotos/novas-*/
+fotos/3d/*.gif

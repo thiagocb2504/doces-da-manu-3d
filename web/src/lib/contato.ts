@@ -10,3 +10,8 @@ export const MENSAGENS = {
 export function linkWhatsApp(mensagem: string = MENSAGENS.encomenda): string {
   return `https://wa.me/${WHATSAPP_NUMERO}?text=${encodeURIComponent(mensagem)}`;
 }
+
+/** Mensagem já com o doce escolhido na mesa: "quero encomendar brigadeiro". */
+export function mensagemDoce(nome: string): string {
+  return `Olá, Manu! Vi seu site e quero encomendar ${nome.toLowerCase()} 🍫`;
+}

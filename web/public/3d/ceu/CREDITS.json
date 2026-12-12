@@ -1,0 +1,24 @@
+[
+	{
+		"name": "Spruit Sunrise",
+		"file": "spruit_sunrise_2k.hdr",
+		"source": "Poly Haven",
+		"url": "https://polyhaven.com/a/spruit_sunrise",
+		"author": "Greg Zaal",
+		"license": "CC0 1.0",
+		"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+		"attributionRequired": false,
+		"downloaded": "2026-12-11"
+	},
+	{
+		"name": "Satara Night (No Lamps)",
+		"file": "satara_night_no_lamps_1k.hdr",
+		"source": "Poly Haven",
+		"url": "https://polyhaven.com/a/satara_night_no_lamps",
+		"author": "Greg Zaal",
+		"license": "CC0 1.0",
+		"licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+		"attributionRequired": false,
+		"downloaded": "2026-12-11"
+	}
+]

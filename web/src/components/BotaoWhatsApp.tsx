@@ -13,7 +13,7 @@ type Props = {
 const ESTILO: Record<Props["variante"], string> = {
   principal: "botao-whats min-h-12 gap-2.5 px-6 text-base",
   grande: "botao-whats min-h-16 gap-3 px-9 text-lg",
-  flutuante: "botao-whats size-12 justify-center shadow-lg shadow-chocolate/25 sm:size-14",
+  flutuante: "botao-whats size-12 justify-center sm:size-14",
 };
 
 export function IconeWhatsApp({ className = "size-5" }: { className?: string }) {

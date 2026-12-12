@@ -1,18 +1,16 @@
 import type { Metadata, Viewport } from "next";
-import { Caveat, Figtree, Fraunces } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Figtree } from "next/font/google";
 import { DadosEstruturados } from "@/components/DadosEstruturados";
-import { PresenteDeAbertura, SCRIPT_PRESENTE } from "@/components/PresenteDeAbertura";
 import { Provedores } from "@/components/Provedores";
 import { DESCRICAO_SITE, SITE_URL, TITULO_SITE } from "@/lib/site";
 import "./globals.css";
 import { caminho } from "@/lib/caminho";
 
-// Só o peso 400 dos títulos: a versão variável com os eixos SOFT/WONK/opsz pesava 121 KB no celular.
-const fraunces = Fraunces({
-  variable: "--font-fraunces",
+// Títulos: grotesca de cartaz, pesada e com personalidade (eixo de tamanho óptico para os gigantes).
+const bricolage = Bricolage_Grotesque({
+  variable: "--font-bricolage",
   subsets: ["latin"],
-  weight: "400",
-  style: ["normal", "italic"], // itálico para a palavra em destaque dos títulos
+  axes: ["opsz"],
 });
 
 const figtree = Figtree({
@@ -20,7 +18,7 @@ const figtree = Figtree({
   subsets: ["latin"],
 });
 
-// Letra de mão só na anotação da maçã (Festas): sem pré-carregar, não pesa na primeira tela.
+// Letra de mão das plaquinhas (legendas das fotos e cardápio da barraca em 3D): sem pré-carregar.
 const caveat = Caveat({
   variable: "--font-caveat",
   subsets: ["latin"],
@@ -47,23 +45,16 @@ export const metadata: Metadata = {
   other: { "page-type": "product", "site-kind": "other" },
 };
 
-export const viewport: Viewport = { themeColor: "#563d2c" };
+export const viewport: Viewport = { themeColor: "#1c2b75" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    // suppressHydrationWarning: o script do presente põe a classe "ja-abriu" no <html> antes do React
     <html
       lang="pt-BR"
       data-type="product"
-      className={`${fraunces.variable} ${figtree.variable} ${caveat.variable}`}
-      suppressHydrationWarning
+      className={`${bricolage.variable} ${figtree.variable} ${caveat.variable}`}
     >
-      <head>
-        <script dangerouslySetInnerHTML={{ __html: SCRIPT_PRESENTE }} />
-      </head>
       <body>
-        {/* caixa de presente que se abre na primeira visita (só CSS) */}
-        <PresenteDeAbertura />
         {/* Sem JavaScript as animações não rodam: mostra tudo o que entraria animado */}
         <noscript>
           <style>{`[data-revela],[data-enter] *{opacity:1!important;transform:none!important}`}</style>
