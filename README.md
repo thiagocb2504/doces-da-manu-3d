@@ -45,7 +45,7 @@ Site de divulgação de uma confeitaria de Brasília, refeito como uma experiên
 
 ## Como rodar
 
-Requisito: **Node.js 22**.
+Requisito: **Node.js 22 ou mais novo** (o deploy usa o 24).
 
 ```bash
 git clone https://github.com/thiagocb2504/doces-da-manu-3d.git
