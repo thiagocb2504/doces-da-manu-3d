@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { Component, type ReactNode, useEffect, useRef, useState } from "react";
 import { Imagem } from "@/components/Imagem";
 import { definirDoceAtivo, estado } from "@/lib/cena/estado";
 import { doceNaRolagem, poseDe, type Parada } from "@/lib/cena/trilho";
@@ -9,6 +9,44 @@ import { ALT_FOTOS_FESTAS } from "@/lib/conteudo";
 
 // three.js só no navegador e só depois do primeiro desenho da página (o texto aparece antes)
 const Palco = dynamic(() => import("./Palco").then((m) => m.Palco), { ssr: false });
+
+/** Se o 3D der erro ao carregar, a página segue com a foto (o texto nunca depende do 3D). */
+class ProtecaoDo3D extends Component<{ aoFalhar: () => void; children: ReactNode }, { falhou: boolean }> {
+  state = { falhou: false };
+  static getDerivedStateFromError() {
+    return { falhou: true };
+  }
+  componentDidCatch() {
+    this.props.aoFalhar();
+  }
+  render() {
+    return this.state.falhou ? null : this.props.children;
+  }
+}
+
+/**
+ * Marca na aba que o 3D começou a montar e só apaga quando ele fica pronto. Se o celular derrubar a
+ * aba por falta de memória, ela recarrega com a marca ainda lá: aí vai direto para a foto, sem loop.
+ */
+const MARCA = "manu-3d-montando";
+function tentativaAnteriorFalhou() {
+  try {
+    return sessionStorage.getItem(MARCA) === "1";
+  } catch {
+    return false;
+  }
+}
+function marcar(montando: boolean) {
+  try {
+    if (montando) sessionStorage.setItem(MARCA, "1");
+    else sessionStorage.removeItem(MARCA);
+  } catch {
+    /* sem sessionStorage: segue sem a proteção */
+  }
+}
+
+/** Tempo máximo para o 3D aparecer; depois disso fica a foto (rede muito lenta, aparelho travando). */
+const ESPERA_MAXIMA = 60_000;
 
 function temWebGL() {
   try {
@@ -91,8 +129,30 @@ export function Cena() {
     // eslint-disable-next-line react-hooks/set-state-in-effect -- detecção do aparelho, só no navegador
     setLeve(ehLeve);
     setReduzir(ehReduzir);
-    setModo(temWebGL() ? "3d" : "foto");
+    const pode3d = temWebGL() && !tentativaAnteriorFalhou();
+    if (pode3d) marcar(true);
+    setModo(pode3d ? "3d" : "foto");
   }, []);
+
+  // se o 3D não aparecer a tempo, desiste e mostra a foto
+  const prontoRef = useRef(false);
+  useEffect(() => {
+    if (modo !== "3d") return;
+    const id = window.setTimeout(() => {
+      if (!prontoRef.current) usarFoto();
+    }, ESPERA_MAXIMA);
+    return () => window.clearTimeout(id);
+  }, [modo]);
+
+  function usarFoto() {
+    marcar(false);
+    setModo("foto");
+  }
+  function ficouPronto() {
+    prontoRef.current = true;
+    marcar(false);
+    setPronto(true);
+  }
 
   return (
     <div aria-hidden="true" className="cena fixed inset-0 -z-10" data-pronto={pronto || undefined}>
@@ -104,7 +164,11 @@ export function Cena() {
           className="size-full object-cover"
         />
       )}
-      {modo === "3d" && <Palco leve={leve} reduzir={reduzir} aoFicarPronto={() => setPronto(true)} />}
+      {modo === "3d" && (
+        <ProtecaoDo3D aoFalhar={usarFoto}>
+          <Palco leve={leve} reduzir={reduzir} aoFicarPronto={ficouPronto} aoPerderContexto={usarFoto} />
+        </ProtecaoDo3D>
+      )}
       {modo === "3d" && !pronto && (
         <p className="sobre-ceu absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-noite/40 px-3.5 py-1.5 text-sm text-creme/90">
           <span className="size-2 animate-pulse rounded-full bg-girassol" />

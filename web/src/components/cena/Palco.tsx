@@ -3,7 +3,7 @@
 import { PerformanceMonitor } from "@react-three/drei";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useRef, useState } from "react";
-import { Vector3 } from "three";
+import { ACESFilmicToneMapping, Vector3 } from "three";
 import { estado } from "@/lib/cena/estado";
 import { poseNaRolagem } from "@/lib/cena/trilho";
 import { Efeitos } from "./Efeitos";
@@ -12,9 +12,8 @@ import { Fundo } from "./Fundo";
 import { Grama } from "./Grama";
 import { Luzes } from "./Luzes";
 import { DocesFoto } from "./DocesFoto";
-import { BarracaModelo, precarregarModelos } from "./Modelos";
+import { BarracaModelo } from "./Modelos";
 
-precarregarModelos();
 
 /** A câmera segue o trilho da rolagem, com um leve balanço e o mouse empurrando de leve. */
 function Camera() {
@@ -101,30 +100,37 @@ function PrimeiroQuadro({ aoDesenhar }: { aoDesenhar: () => void }) {
   return null;
 }
 
-export function Palco({ leve, reduzir, aoFicarPronto }: { leve: boolean; reduzir: boolean; aoFicarPronto: () => void }) {
-  const maximo = leve ? 1.5 : 2;
+type Props = { leve: boolean; reduzir: boolean; aoFicarPronto: () => void; aoPerderContexto: () => void };
+
+export function Palco({ leve, reduzir, aoFicarPronto, aoPerderContexto }: Props) {
+  // celular: menos pixels e nenhum efeito de pós-processamento (cada um ocupa memória de vídeo)
+  const maximo = leve ? 1.25 : 2;
   const [dpr, setDpr] = useState(maximo);
   return (
     <Canvas
       dpr={dpr}
-      flat
+      flat={!leve}
       shadows="percentage"
       frameloop={reduzir ? "demand" : "always"}
       camera={{ fov: leve ? 40 : 34, near: 0.01, far: 300, position: [3.4, 1.85, 8.6] }}
-      gl={{ antialias: false, powerPreference: "high-performance", alpha: false, stencil: false }}
-      onCreated={({ gl }) => gl.setClearColor("#ff9961")}
+      gl={{ antialias: leve, powerPreference: "high-performance", alpha: false, stencil: false, toneMapping: ACESFilmicToneMapping }}
+      onCreated={({ gl }) => {
+        gl.setClearColor("#ff9961");
+        // o celular derruba o 3D quando falta memória de vídeo: aí a página troca para a foto
+        gl.domElement.addEventListener("webglcontextlost", aoPerderContexto, { once: true });
+      }}
     >
       <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maximo)} flipflops={3} onFallback={() => setDpr(1)} />
       <Camera />
       <Despertador />
       <Suspense fallback={null}>
-        <Fundo />
+        <Fundo leve={leve} />
         <Luzes leve={leve} />
-        <Grama />
-        <BarracaModelo />
+        <Grama leve={leve} />
+        <BarracaModelo leve={leve} />
         <DocesFoto />
         <Enfeites />
-        <Efeitos leve={leve} />
+        {!leve && <Efeitos leve={leve} />}
         <PrimeiroQuadro aoDesenhar={aoFicarPronto} />
       </Suspense>
     </Canvas>

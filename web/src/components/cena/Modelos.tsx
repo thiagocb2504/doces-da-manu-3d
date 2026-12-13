@@ -71,13 +71,9 @@ function prepararMateriais(raiz: Object3D, { sombra = true }: { sombra?: boolean
 }
 
 /** A barraca (lona, toalha de chita, estante, faixa, cardápio e girassóis). */
-export function BarracaModelo() {
-  const { scene } = useGLTF(url("barraca"), false, true);
+/** A barraca: no celular, a versão com texturas de 1024 px (a de 2048 passa da memória de vídeo). */
+export function BarracaModelo({ leve }: { leve: boolean }) {
+  const { scene } = useGLTF(url(leve ? "barraca-celular" : "barraca"), false, true);
   useLayoutEffect(() => prepararMateriais(scene), [scene]);
   return <primitive object={scene} />;
-}
-
-/** Baixa a barraca cedo, enquanto o visitante lê a abertura. */
-export function precarregarModelos() {
-  useGLTF.preload(url("barraca"), false, true);
 }

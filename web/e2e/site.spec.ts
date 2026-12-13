@@ -40,6 +40,20 @@ test.describe("barraca em 3D atrás da página", () => {
     expect(noTopo).toBe(WHATS_ENCOMENDA);
   });
 
+  test("se o 3D cair (celular sem memória de vídeo), a foto da barraca entra no lugar", async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.goto("/");
+    // o aviso de queda é instalado quando o canvas nasce: não precisa esperar a cena terminar de carregar
+    await expect(page.locator(".cena canvas")).toHaveCount(1, { timeout: 60000 });
+    await page.waitForTimeout(500);
+    await page.evaluate(() => {
+      const gl = document.querySelector<HTMLCanvasElement>(".cena canvas")!.getContext("webgl2");
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    });
+    await expect(page.locator(".cena img")).toHaveCount(1);
+    await expect(page.locator(".cena canvas")).toHaveCount(0);
+  });
+
   test("cada seção marca uma parada da câmera", async ({ page }) => {
     await page.goto("/");
     const paradas = await page.locator("[data-parada]").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.parada));

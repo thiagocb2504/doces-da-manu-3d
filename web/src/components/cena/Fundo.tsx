@@ -57,7 +57,8 @@ void main() {
   float c = cos(-uGiro), s = sin(-uGiro);
   vec3 dl = vec3(c * d.x + s * d.z, d.y, -s * d.x + c * d.z);
   vec3 dia = texture2D(tDia, equiret(dl)).rgb;
-  if (uNoite <= 0.001) { gl_FragColor = vec4(dia, 1.0); return; }
+  vec3 cor = dia;
+  if (uNoite > 0.001) {
 
   // onde a foto é céu: claro e acima do horizonte (as árvores e o chão são escuros)
   float lum = dot(dia, vec3(0.299, 0.587, 0.114));
@@ -77,7 +78,12 @@ void main() {
   float aparece = smoothstep(0.35, 0.95, uNoite);
   noite += vec3(1.0, 0.97, 0.9) * (estrelas(d, 380.0, 0.985) * cintila + estrelas(d, 900.0, 0.993) * 0.6 + estrelas(d, 900.0, 0.97) * faixa * 0.5) * aparece;
   vec3 escuro = mix(terra, noite, ceu);
-  gl_FragColor = vec4(mix(dia, escuro, uNoite), 1.0);
+  cor = mix(dia, escuro, uNoite);
+  }
+  gl_FragColor = vec4(cor, 1.0);
+  // no celular não há pós-processamento: o tom e a conversão para a tela saem daqui
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }`;
 
 function useCeu(arquivo: string) {
@@ -98,11 +104,12 @@ function useCeu(arquivo: string) {
  * Céu fotografado em cúpula no infinito (as árvores da foto ficam no horizonte, como de verdade); o chão
  * perto é o gramado da cena. Rolando, a mesma paisagem anoitece: um time-lapse do pôr do sol à noite.
  */
-export function Fundo() {
+export function Fundo({ leve }: { leve: boolean }) {
   const { scene } = useThree();
-  const dia = useCeu("/3d/ceu/spruit_sunrise.webp");
-  const luzDia = useEnvironment({ files: caminho("/3d/ceu/spruit_sunrise_2k.hdr") });
-  const luzNoite = useEnvironment({ files: caminho("/3d/ceu/satara_night_no_lamps_1k.hdr") });
+  // celular: céu de 4096 px (o de 8192 ocupa 128 MB de vídeo) e uma só luz HDR pequena
+  const dia = useCeu(leve ? "/3d/ceu/spruit_sunrise-celular.webp" : "/3d/ceu/spruit_sunrise.webp");
+  const luzDia = useEnvironment({ files: caminho(leve ? "/3d/ceu/spruit_sunrise_1k.hdr" : "/3d/ceu/spruit_sunrise_2k.hdr") });
+  const luzNoite = useEnvironment({ files: caminho(leve ? "/3d/ceu/spruit_sunrise_1k.hdr" : "/3d/ceu/satara_night_no_lamps_1k.hdr") });
   const cupula = useRef<Mesh>(null);
 
   const material = useMemo(
@@ -141,7 +148,7 @@ export function Fundo() {
     // a luz ambiente troca de foto quando já está escuro, sem dar para perceber a troca
     const alvo = n > 0.62 ? luzNoite : luzDia;
     if (scene.environment !== alvo) scene.environment = alvo;
-    scene.environmentIntensity = n > 0.62 ? 0.9 : 0.62 - n * 0.5;
+    scene.environmentIntensity = n > 0.62 ? (leve ? 0.18 : 0.9) : 0.62 - n * 0.5;
   });
   /* eslint-enable react-hooks/immutability */
 

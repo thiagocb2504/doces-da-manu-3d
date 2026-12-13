@@ -7,13 +7,21 @@ import { join } from "node:path";
 
 const ORIGEM = "../assets-3d/saida";
 
+// cada modelo sai em duas versões: a do computador (texturas de 2048 px) e a do celular (1024 px),
+// porque a de 2048 passa da memória de vídeo que o navegador do celular aguenta
+const VERSOES = [
+  { sufixo: "", tamanho: "2048" },
+  { sufixo: "-celular", tamanho: "1024" },
+];
+
+mkdirSync("public/3d", { recursive: true });
 for (const arquivo of readdirSync(ORIGEM).filter((a) => a.endsWith(".glb"))) {
-  const pasta = "public/3d";
-  mkdirSync(pasta, { recursive: true });
-  const destino = join(pasta, arquivo);
-  execFileSync(
-    "npx",
-    ["gltf-transform", "optimize", join(ORIGEM, arquivo), destino, "--compress", "meshopt", "--texture-compress", "webp", "--texture-size", "2048", "--simplify", "false", "--join", "false"],
-    { stdio: "inherit" },
-  );
+  for (const { sufixo, tamanho } of VERSOES) {
+    const destino = join("public/3d", arquivo.replace(/\.glb$/, `${sufixo}.glb`));
+    execFileSync(
+      "npx",
+      ["gltf-transform", "optimize", join(ORIGEM, arquivo), destino, "--compress", "meshopt", "--texture-compress", "webp", "--texture-size", tamanho, "--simplify", "false", "--join", "false"],
+      { stdio: "inherit" },
+    );
+  }
 }

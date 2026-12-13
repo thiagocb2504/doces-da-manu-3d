@@ -97,6 +97,8 @@ void main() {
   float ciclo = mod(uTempo * 0.42 + vFase, 3.4) - 0.7;
   float reflexo = smoothstep(0.11, 0.0, abs(faixa - ciclo)) * uBrilho * (0.35 + 0.65 * dot(c.rgb, vec3(0.33)));
   gl_FragColor = vec4(c.rgb * uLuz + (esp + reflexo) * uLuz, 1.0);
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
 }`;
 
 /** Relevo vazio (placa plana) para as fotos sem mapa de profundidade. */

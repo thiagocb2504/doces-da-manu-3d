@@ -49,11 +49,12 @@ function manchas() {
 }
 
 /** Gramado com textura fotográfica (Poly Haven, CC0), que recebe as sombras da barraca e dos doces. */
-export function Grama() {
+export function Grama({ leve }: { leve: boolean }) {
+  const sufixo = leve ? "-celular" : "";
   const originais = useLoader(TextureLoader, [
-    caminho("/3d/chao/grama-cor.webp"),
-    caminho("/3d/chao/grama-normal.webp"),
-    caminho("/3d/chao/grama-aspereza.webp"),
+    caminho(`/3d/chao/grama-cor${sufixo}.webp`),
+    caminho(`/3d/chao/grama-normal${sufixo}.webp`),
+    caminho(`/3d/chao/grama-aspereza${sufixo}.webp`),
   ]);
   const alfa = useMemo(() => bordaMacia(), []);
   const variacao = useMemo(() => {
@@ -72,12 +73,12 @@ export function Grama() {
       const t = o.clone();
       t.wrapS = t.wrapT = RepeatWrapping;
       t.repeat.set(n, n);
-      t.anisotropy = 16;
+      t.anisotropy = leve ? 4 : 16;
       if (i === 0) t.colorSpace = SRGBColorSpace;
       t.needsUpdate = true;
       return t;
     });
-  }, [originais]);
+  }, [originais, leve]);
   return (
     <mesh geometry={geometria} rotation-x={-Math.PI / 2} receiveShadow renderOrder={0}>
       <meshStandardMaterial
