@@ -119,8 +119,8 @@
     inset: -3rem -3.5rem;
     z-index: -1;
     pointer-events: none;
+    /* o degradê já termina transparente: sem filter: blur, que redesenhava a cada pedaço novo na rolagem */
     background: radial-gradient(closest-side, rgb(14 20 66 / 0.62), rgb(14 20 66 / 0.38) 55%, rgb(14 20 66 / 0));
-    filter: blur(10px);
   }
 
   .titulo-secao {

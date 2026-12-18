@@ -2,8 +2,8 @@
 
 import { useEnvironment } from "@react-three/drei";
 import { useFrame, useLoader, useThree } from "@react-three/fiber";
-import { useLayoutEffect, useMemo, useRef } from "react";
-import { BackSide, LinearFilter, type Mesh, ShaderMaterial, SRGBColorSpace, TextureLoader, Vector3 } from "three";
+import { Suspense, useCallback, useLayoutEffect, useMemo, useRef } from "react";
+import { BackSide, LinearFilter, type Mesh, ShaderMaterial, SRGBColorSpace, type Texture, TextureLoader, Vector3 } from "three";
 import { caminho } from "@/lib/caminho";
 import { estado } from "@/lib/cena/estado";
 
@@ -100,16 +100,46 @@ function useCeu(arquivo: string) {
   }, [original]);
 }
 
+/** Troca o céu pelo de 8192 px quando ele termina de baixar (a cena já abriu com o de 4096). */
+function CeuNitido({ material }: { material: ShaderMaterial }) {
+  const nitido = useCeu("/3d/ceu/spruit_sunrise.webp");
+  /* eslint-disable react-hooks/immutability -- uniform do three.js, imperativo por natureza */
+  useLayoutEffect(() => {
+    const antes = material.uniforms.tDia.value;
+    material.uniforms.tDia.value = nitido;
+    return () => {
+      material.uniforms.tDia.value = antes;
+    };
+  }, [material, nitido]);
+  /* eslint-enable react-hooks/immutability */
+  return null;
+}
+
+/** A luz ambiente da noite só é usada no fim da página: baixa depois que a cena já apareceu. */
+function LuzDaNoite({ aoCarregar }: { aoCarregar: (luz: Texture | null) => void }) {
+  const luz = useEnvironment({ files: caminho("/3d/ceu/satara_night_no_lamps_1k.hdr") });
+  useLayoutEffect(() => {
+    aoCarregar(luz);
+    return () => aoCarregar(null);
+  }, [aoCarregar, luz]);
+  return null;
+}
+
 /**
  * Céu fotografado em cúpula no infinito (as árvores da foto ficam no horizonte, como de verdade); o chão
  * perto é o gramado da cena. Rolando, a mesma paisagem anoitece: um time-lapse do pôr do sol à noite.
  */
 export function Fundo({ leve }: { leve: boolean }) {
   const { scene } = useThree();
-  // celular: céu de 4096 px (o de 8192 ocupa 128 MB de vídeo) e uma só luz HDR pequena
-  const dia = useCeu(leve ? "/3d/ceu/spruit_sunrise-celular.webp" : "/3d/ceu/spruit_sunrise.webp");
-  const luzDia = useEnvironment({ files: caminho(leve ? "/3d/ceu/spruit_sunrise_1k.hdr" : "/3d/ceu/spruit_sunrise_2k.hdr") });
-  const luzNoite = useEnvironment({ files: caminho(leve ? "/3d/ceu/spruit_sunrise_1k.hdr" : "/3d/ceu/satara_night_no_lamps_1k.hdr") });
+  // a cena abre com o céu de 4096 px (1,2 MB); no computador o de 8192 entra quando chegar.
+  // Celular fica no de 4096 (o de 8192 ocupa 128 MB de vídeo) e com uma só luz HDR.
+  const dia = useCeu("/3d/ceu/spruit_sunrise-celular.webp");
+  // a luz ambiente vira um mapa borrado de qualquer jeito: a de 1k ilumina igual à de 2k (5,7 MB a menos)
+  const luzDia = useEnvironment({ files: caminho("/3d/ceu/spruit_sunrise_1k.hdr") });
+  const luzNoite = useRef<Texture | null>(null);
+  const guardarLuzNoite = useCallback((luz: Texture | null) => {
+    luzNoite.current = luz;
+  }, []);
   const cupula = useRef<Mesh>(null);
 
   const material = useMemo(
@@ -146,15 +176,24 @@ export function Fundo({ leve }: { leve: boolean }) {
     material.uniforms.uTempo.value = estado.reduzir ? 0 : clock.elapsedTime;
     cupula.current?.position.copy(camera.position);
     // a luz ambiente troca de foto quando já está escuro, sem dar para perceber a troca
-    const alvo = n > 0.62 ? luzNoite : luzDia;
+    const noite = n > 0.62 && (leve || luzNoite.current);
+    const alvo = noite && !leve ? luzNoite.current! : luzDia;
     if (scene.environment !== alvo) scene.environment = alvo;
-    scene.environmentIntensity = n > 0.62 ? (leve ? 0.18 : 0.9) : 0.62 - n * 0.5;
+    scene.environmentIntensity = noite ? (leve ? 0.18 : 0.9) : 0.62 - n * 0.5;
   });
   /* eslint-enable react-hooks/immutability */
 
   return (
-    <mesh ref={cupula} material={material} renderOrder={-1} frustumCulled={false}>
-      <sphereGeometry args={[100, 64, 32]} />
-    </mesh>
+    <>
+      <mesh ref={cupula} material={material} renderOrder={-1} frustumCulled={false}>
+        <sphereGeometry args={[100, 64, 32]} />
+      </mesh>
+      {!leve && (
+        <Suspense fallback={null}>
+          <CeuNitido material={material} />
+          <LuzDaNoite aoCarregar={guardarLuzNoite} />
+        </Suspense>
+      )}
+    </>
   );
 }

@@ -50,11 +50,11 @@ function manchas() {
 
 /** Gramado com textura fotográfica (Poly Haven, CC0), que recebe as sombras da barraca e dos doces. */
 export function Grama({ leve }: { leve: boolean }) {
-  const sufixo = leve ? "-celular" : "";
+  // 1024 px por ladrilho de 1,6 m dá 1,5 mm por pixel: a versão de 2048 (4 MB) não aparecia na tela
   const originais = useLoader(TextureLoader, [
-    caminho(`/3d/chao/grama-cor${sufixo}.webp`),
-    caminho(`/3d/chao/grama-normal${sufixo}.webp`),
-    caminho(`/3d/chao/grama-aspereza${sufixo}.webp`),
+    caminho("/3d/chao/grama-cor-celular.webp"),
+    caminho("/3d/chao/grama-normal-celular.webp"),
+    caminho("/3d/chao/grama-aspereza-celular.webp"),
   ]);
   const alfa = useMemo(() => bordaMacia(), []);
   const variacao = useMemo(() => {

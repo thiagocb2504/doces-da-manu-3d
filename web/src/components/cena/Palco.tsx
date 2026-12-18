@@ -100,12 +100,18 @@ function PrimeiroQuadro({ aoDesenhar }: { aoDesenhar: () => void }) {
   return null;
 }
 
+/** Menor densidade de pixels que a cena aceita quando o aparelho engasga. */
+const MINIMO = 0.75;
+
 type Props = { leve: boolean; reduzir: boolean; aoFicarPronto: () => void; aoPerderContexto: () => void };
 
 export function Palco({ leve, reduzir, aoFicarPronto, aoPerderContexto }: Props) {
-  // celular: menos pixels e nenhum efeito de pós-processamento (cada um ocupa memória de vídeo)
-  const maximo = leve ? 1.25 : 2;
+  // nunca passa da densidade da própria tela (um número fixo no Canvas é usado como está: em monitor
+  // comum, 2 desenhava quatro vezes os pixels). Celular: menos pixels e nenhum pós-processamento.
+  const [maximo] = useState(() => Math.min(window.devicePixelRatio || 1, leve ? 1.25 : 1.5));
   const [dpr, setDpr] = useState(maximo);
+  // aparelho que não aguenta nem com menos pixels: desliga o pós-processamento
+  const [efeitos, setEfeitos] = useState(!leve);
   return (
     <Canvas
       dpr={dpr}
@@ -120,7 +126,15 @@ export function Palco({ leve, reduzir, aoFicarPronto, aoPerderContexto }: Props)
         gl.domElement.addEventListener("webglcontextlost", aoPerderContexto, { once: true });
       }}
     >
-      <PerformanceMonitor onDecline={() => setDpr(1)} onIncline={() => setDpr(maximo)} flipflops={3} onFallback={() => setDpr(1)} />
+      <PerformanceMonitor
+        onDecline={() => setDpr((d) => Math.max(MINIMO, d - 0.25))}
+        onIncline={() => setDpr((d) => Math.min(maximo, d + 0.25))}
+        flipflops={3}
+        onFallback={() => {
+          setDpr(MINIMO);
+          setEfeitos(false);
+        }}
+      />
       <Camera />
       <Despertador />
       <Suspense fallback={null}>
@@ -130,7 +144,7 @@ export function Palco({ leve, reduzir, aoFicarPronto, aoPerderContexto }: Props)
         <BarracaModelo leve={leve} />
         <DocesFoto />
         <Enfeites />
-        {!leve && <Efeitos leve={leve} />}
+        {efeitos && <Efeitos />}
         <PrimeiroQuadro aoDesenhar={aoFicarPronto} />
       </Suspense>
     </Canvas>

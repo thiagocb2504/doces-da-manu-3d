@@ -141,7 +141,7 @@ function useFoto(nome: string) {
         uFase: { value: 0 },
       },
     });
-    return { material, largura: f.largura, altura, segmentos: f.relevo ? 160 : 1, brilho: f.brilho, relevo: f.relevo };
+    return { material, largura: f.largura, altura, segmentos: f.relevo ? 96 : 1, brilho: f.brilho, relevo: f.relevo };
   }, [texturas, f]);
 }
 

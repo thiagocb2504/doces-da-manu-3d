@@ -36,7 +36,7 @@ export function Luzes({ leve }: { leve: boolean }) {
     s.shadow.radius = 4;
   }, []);
 
-  useFrame(({ clock, camera }) => {
+  useFrame(({ clock, camera, gl }) => {
     const n = estado.noite;
     // de perto (mesa de doces), entra a luz de estúdio: rebatedor quente e forte, como em foto de comida
     const dx = camera.position.x - estado.foco.x;
@@ -45,12 +45,16 @@ export function Luzes({ leve }: { leve: boolean }) {
     const perto = 1 - Math.min(1, Math.max(0, (Math.hypot(dx, dy, dz) - 0.4) / 1.2));
     const tremor = estado.reduzir ? 1 : 0.95 + Math.sin(clock.elapsedTime * 7.3) * 0.025 + Math.sin(clock.elapsedTime * 13.1) * 0.025;
     if (sol.current) sol.current.intensity = mix(7, 0, Math.min(1, n * 1.4));
+    // à noite o sol apaga: a sombra dele para de ser redesenhada a cada quadro
+    gl.shadowMap.autoUpdate = (sol.current?.intensity ?? 0) > 0.01;
+    if (!gl.shadowMap.autoUpdate) gl.shadowMap.needsUpdate = false;
     if (rebatedor.current) rebatedor.current.intensity = mix(2.2, 0.25, n) + perto * 3.2;
     if (lampada.current) lampada.current.intensity = mix(0, 3.2, Math.max(0, n - 0.2) / 0.8) * tremor;
     if (lampada2.current) lampada2.current.intensity = mix(0, 1.6, Math.max(0, n - 0.2) / 0.8) * tremor;
   });
 
-  const tam = leve ? 2048 : 4096;
+  // 2048 px cobrindo 7,2 m dá ~3,5 mm por pixel de sombra: 4096 custava quatro vezes mais sem diferença visível
+  const tam = leve ? 1024 : 2048;
   return (
     <>
       <directionalLight
